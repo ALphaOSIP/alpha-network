@@ -71,7 +71,7 @@ Latitude Pi 5 Mac Mini EAP 670  Pi 3
 | HP Printer 2 | `10.0.1.116` | Secondary printer |
 | LG TV | `10.0.1.138` | Smart TV (LG Innotek OUI — was .143) |
 | HA VM | `10.0.1.154` | Home Assistant |
-| Eufy HomeBase | `10.0.1.88` | Camera bridge (DHCP moved from `.187` — verified 2026-09-20) |
+| Eufy HomeBase | `10.0.1.97` | Camera bridge (DHCP `.187` → `.88` → `.97`; MAC-verified 2026-11-22) |
 | Pi-hole | `10.0.1.253` | DNS resolver (macvlan container on Pi 5) |
 | EAP 670 | `10.0.1.216` | WiFi access point (DHCP moved from `.157` — verified 2026-09-20) |
 
@@ -82,6 +82,8 @@ Latitude Pi 5 Mac Mini EAP 670  Pi 3
 > **Note (2026-11-01):** **ALphaMAIN re-leased `.233` → `.234`** — the weekly ARP sweep found ASUSTek MAC `30:c5:99:ef:5c:b4` on `.234`, and `.233` is now empty (`FAILED` in the ARP table). OPNsense change records show admin logins from `10.0.1.234` on 2026-10-20 (Xbox NAT rule edits), so the move happened on or before then — the daily check has been pinging the dead `.233` ever since and reporting "usually off". Nothing is reserved, so this will keep happening.
 >
 > **Note (2026-11-15):** **ALphaMAIN moved again, `.234` → `.238`** — the weekly ARP sweep matched ASUSTek MAC `30:c5:99:ef:5c:b4` at `10.0.1.238` while `.234` was `FAILED` in the ARP table. This is the **5th documented-device re-lease since August** (Latitude, HomeBase, EAP, ALphaMAIN ×2). `.238` sits inside the dnsmasq pool (`10.0.1.41`–`.245`), so it is a normal lease, not a reservation, and `.238` itself stopped answering a few minutes after the sweep (machine asleep). The cron's `KNOWN_HOSTS` and the daily probe now point at `.238`; `.234` is deliberately unlisted so a return there gets flagged.
+>
+> **Note (2026-11-22):** **Eufy HomeBase 2 moved `.88` → `.97`** (MAC `90:bf:d9:34:bf:c2`, unchanged). Verified three ways: the ARP sweep shows the HomeBase MAC on `10.0.1.97` with `.88` `FAILED`; RTSP `:554` + Eufy API `:9000` answer only on `.97`; and `eufy-security-ws` logged `Connected to station T8010T15250917B0 on host 10.0.1.97` (2026-11-22 05:18). This is the **6th documented-device re-lease since August** (Latitude `.176`→`.134`, HomeBase `.187`→`.88`→`.97`, EAP `.157`→`.216`, ALphaMAIN `.233`→`.234`→`.238`). Camera streams were **not** disrupted — go2rtc pulls from the Pi 5 bridge (`10.0.1.100:8554`), not from the HomeBase IP. `.88` is now deliberately unlisted in the monitor so a return there would be flagged.
 
 ---
 

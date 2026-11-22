@@ -4,6 +4,24 @@
 
 ---
 
+## 2026-11-22 — Eufy HomeBase Re-leased `.88` → `.97` (6th Documented Re-lease; Cameras Unaffected)
+
+### 🔧 Infrastructure
+- **Eufy HomeBase 2 (T8010, MAC `90:bf:d9:34:bf:c2`) moved `10.0.1.88` → `10.0.1.97`.** The weekly sweep reported it as `DOCUMENTED HOST ON NEW IP` — the MAC is unchanged, only the lease is. `.88` is now `FAILED` in the ARP table (address vacant).
+- **Verified three independent ways:** (1) the ARP sweep lists `10.0.1.97 / 90:BF:D9:34:BF:C2` with `.88` dead; (2) the HomeBase fingerprint answers only on `.97` — RTSP `:554` open, Eufy API `:9000` open, nothing on `.88`; (3) the `eufy-security-ws` bridge logged `Connected to station T8010T15250917B0 on host 10.0.1.97 and port 13196` (2026-11-22 08:20) and again at 05:18 — same station serial as the 2026-09-20 re-lease, so this is the same physical unit.
+- **No service disruption.** Camera streams go through the Pi 5 bridge (`rtsp://10.0.1.100:8554`), and `go2rtc.yaml` contains no reference to the HomeBase IP — checked explicitly. The bridge discovers the HomeBase via the Eufy cloud, so the lease change was transparent to HA and Frigate.
+- **Docs updated:** HomeBase `.88` → **`.97`** in NETWORK.md (IP table + new 2026-11-22 note), HARDWARE.md (ASCII topology), services/smart-home.md (HomeBase line).
+- **This is the 6th documented-device re-lease since August:** Latitude `.176`→`.134`, HomeBase `.187`→`.88`→`.97`, EAP 670 `.157`→`.216`, ALphaMAIN `.233`→`.234`→`.238`. Same root cause every time — **no DHCP reservations exist** (proven from the 2026-10-20 config backup: one static entry only, `XBOX` → `.170`).
+- **Unchanged:** Pi 5 Docker fleet still **19** containers (all healthy/running); Zigbee still **8** paired devices; HA ✅ (HTTP 200); *arr movie/series counts still `?` (stale API keys — cosmetic); ALpha-Server Frigate-only; Latitude ✅ at `.134`; alphapi3 `.158`, alphamox `.108`, both printers, EAP 670 `.216` all present. **No genuinely new infra machine joined the LAN** — the infra row fired only because a *documented* host changed IP.
+
+### 📡 Monitoring
+- **Monitor updated:** `weekly-doc-check.py` `KNOWN_HOSTS` now carries `.97` in place of `.88` (`.88` deliberately unlisted so a return there gets flagged). `DOCUMENTED_MACS` unchanged — the MAC never moved, and it is what caught this.
+- **The 15 undocumented ARP hosts are all consumer/IoT and correctly ignored:** Amazon (`08:57:fb`, `fc:49:2d`, `44:3d:54`, `a8:e6:21`, `a0:d0:dc`), Apple (`98:9e:63`), Microsoft/Xbox (`1c:1a:df` — the sole dnsmasq static entry), Resideo thermostat (`b8:2c:a0`), TP-Link (`78:20:51`, `d8:07:b6`), and randomized-MAC/no-port IoT (`16:f1:c6`, `44:0f:b4`, `00:33:7a`, `8e:3c:f9`, `04:e4:b6`). None is infra-named.
+- **OPNsense SSH still dead** — port 22 times out from the cron host (~12 consecutive weeks), so the lease fetch failed again; the ARP+MAC sweep carried the check. Active leases remain unreadable from cron.
+- **Standing fix (still not done):** add DHCP reservations for ALphaMAIN, the Latitude, the EAP 670 and the HomeBase. Four devices have now churned six times in four months.
+
+---
+
 ## 2026-11-15 — ALphaMAIN Re-leased `.234` → `.238` (the New MAC-Matching Detector Caught It on Its First Real Test)
 
 ### 🔧 Infrastructure
