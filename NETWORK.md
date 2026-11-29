@@ -62,8 +62,8 @@ Latitude Pi 5 Mac Mini EAP 670  Pi 3
 |--------|-----|---------|
 | OPNsense | `10.0.1.1` | Router, DHCP, firewall |
 | ALphaMAIN | `10.0.1.238` | **NEW Aug 2026** — main machine (ASUS); DHCP moved `.141` → `.233` → `.234` → **`.238`** (MAC verified 2026-11-15) |
-| ALpha-Server | `10.0.1.135` | **NEW Aug 2026** — Frigate NVR (Ryzen 5 3600, Ubuntu 24.04) |
-| alphamobile-1 | `10.0.1.134` | Latitude heavy lifter — ✅ Online; DHCP re-lease `.176` → `.134` on 2026-09-24 (services up) |
+| ALpha-Server | `10.0.1.135` | **NEW Aug 2026** — Frigate NVR (Ryzen 5 3600, Ubuntu 24.04) · 🔴 **OFFLINE since 2026-11-28 17:10 EST** (ARP `FAILED`) |
+| alphamobile-1 | `10.0.1.134` | Latitude heavy lifter — 🔴 **OFFLINE since 2026-11-28 17:10 EST** (ARP `FAILED`; dropped the same second as ALpha-Server) |
 | alphapi5 | `10.0.1.100` | Orchestration — *arr, Zigbee, DNS, RDTClient, **Immich** |
 | alphapi3 | `10.0.1.158` | Secondary node (travel stick plans) |
 | HP Printer 1 | `10.0.1.103` | Office printer |
@@ -84,6 +84,9 @@ Latitude Pi 5 Mac Mini EAP 670  Pi 3
 > **Note (2026-11-15):** **ALphaMAIN moved again, `.234` → `.238`** — the weekly ARP sweep matched ASUSTek MAC `30:c5:99:ef:5c:b4` at `10.0.1.238` while `.234` was `FAILED` in the ARP table. This is the **5th documented-device re-lease since August** (Latitude, HomeBase, EAP, ALphaMAIN ×2). `.238` sits inside the dnsmasq pool (`10.0.1.41`–`.245`), so it is a normal lease, not a reservation, and `.238` itself stopped answering a few minutes after the sweep (machine asleep). The cron's `KNOWN_HOSTS` and the daily probe now point at `.238`; `.234` is deliberately unlisted so a return there gets flagged.
 >
 > **Note (2026-11-22):** **Eufy HomeBase 2 moved `.88` → `.97`** (MAC `90:bf:d9:34:bf:c2`, unchanged). Verified three ways: the ARP sweep shows the HomeBase MAC on `10.0.1.97` with `.88` `FAILED`; RTSP `:554` + Eufy API `:9000` answer only on `.97`; and `eufy-security-ws` logged `Connected to station T8010T15250917B0 on host 10.0.1.97` (2026-11-22 05:18). This is the **6th documented-device re-lease since August** (Latitude `.176`→`.134`, HomeBase `.187`→`.88`→`.97`, EAP `.157`→`.216`, ALphaMAIN `.233`→`.234`→`.238`). Camera streams were **not** disrupted — go2rtc pulls from the Pi 5 bridge (`10.0.1.100:8554`), not from the HomeBase IP. `.88` is now deliberately unlisted in the monitor so a return there would be flagged.
+
+> **🔴 Note (2026-11-29):** **Two always-on hosts are off the LAN — `10.0.1.135` (ALpha-Server) and `10.0.1.134` (Latitude).** Both fail ARP from **two** vantage points (alphapi5 `eth0` + alphamox `vmbr0`) and neither MAC appears anywhere else in the sweep, so this is **not** a re-lease. Tailscale last-seen pins both to the **same instant, `2026-11-28T22:10:00Z` (17:10 EST)** → simultaneous loss, i.e. shared power (PDU/UPS/circuit) or switch port, not two independent failures. Everything else is healthy: OPNsense `.1`, alphapi5 (up 100 days), alphamox (14 weeks), alphapi3 (22 weeks), HA `.154`, EAP 670 `.216`, printers, HomeBase `.97`, Pi-hole `.253`.
+> **Monitoring caveat:** alphapi5's own Tailscale node key expired **2026-11-23 22:06 EST** and was never re-authenticated, so (a) remote access from outside the LAN is down for the Pi, and (b) the daily Latitude probe (which goes via `100.82.167.20`) has been a **false ❌ since 11-24** — the Latitude's real outage began 11-28 17:10. Run `sudo tailscale up` on alphapi5. See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -181,12 +184,12 @@ Anywhere                   ALLOW       Tailscale (100.x.y.z)
 
 Tailscale is the primary remote access method — a WireGuard-based mesh VPN with automatic NAT traversal.
 
-| Node | Hostname | Tailscale IP |
-|------|----------|-------------|
-| alphapi5 | alphapi5 | `100.101.94.73` |
-| alphamox | alphamox | `100.124.155.110` |
-| ALpha-Server | alpha-server | `100.123.100.38` |
-| alphamobile-1 | alphamobile-1 | `100.82.167.20` — ✅ online (rejoined 2026-09-24) |
+| Node | Hostname | Tailscale IP | State (2026-11-29) |
+|------|----------|-------------|--------------------|
+| alphapi5 | alphapi5 | `100.101.94.73` | 🔴 **Logged out since 2026-11-23 22:06 EST** — node key expired, re-auth never completed (last seen `2026-11-24T03:06Z`); run `sudo tailscale up` |
+| alphamox | alphamox | `100.124.155.110` | ✅ online (only node currently logged in) |
+| ALpha-Server | alpha-server | `100.123.100.38` | 🔴 offline since `2026-11-28T22:10Z` |
+| alphamobile-1 | alphamobile-1 | `100.82.167.20` | 🔴 offline since `2026-11-28T22:10Z` (same second as alpha-server) |
 | iPhone | — | `100.89.238.113` |
 
 **Subnet routing:** The Mac Mini (alphamox) is configured as a **subnet router** for `10.0.1.0/24`. This allows remote devices (e.g., iPhone) to reach LAN-only services like Home Assistant (`10.0.1.154:8123`) without exposing them to the internet.

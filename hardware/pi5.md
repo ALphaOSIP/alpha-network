@@ -104,7 +104,7 @@ Default policies: incoming **deny**, outgoing **allow**.
 
 > **Since the migration**, Jellyfin, RomM, n8n, FreshRSS, Homepage, and Dozzle run on the [Dell Latitude 5501](latitude.md). The Pi 5 keeps the lightweight orchestration layer.
 
-> **✅ 2026-09-27:** the Latitude is **back online** at `10.0.1.134` (its Ethernet link died ~2026-08-20 and returned 2026-09-24 — it never powered off), so those services are **UP again**. The Pi 5's own **Immich stack — added 2026-09-08** while the Latitude was unreachable — is still running as a **second instance**; the four containers below are part of the Pi 5's 19-container fleet. See [latitude.md](latitude.md) / [CHANGELOG.md](../CHANGELOG.md).
+> **✅ 2026-09-27:** the Latitude is **back online** at `10.0.1.134` (its Ethernet link died ~2026-08-20 and returned 2026-09-24 — it never powered off), so those services were **UP again** until **2026-11-28 17:10 EST, when the Latitude and ALpha-Server both went down** (see [CHANGELOG.md](../CHANGELOG.md)). The Pi 5's own **Immich stack — added 2026-09-08** — is still running as a **second instance**; the four containers below are part of the Pi 5's 19-container fleet. See [latitude.md](latitude.md) / [CHANGELOG.md](../CHANGELOG.md).
 
 ### Media Automation (arr-suite)
 

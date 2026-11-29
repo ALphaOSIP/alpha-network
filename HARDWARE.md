@@ -1,6 +1,6 @@
 # 🖥️ Alpha-Network Hardware Inventory
 
-> Last updated: 2026-11-15
+> Last updated: 2026-11-29
 
 This document catalogs all hardware in the Alpha homelab network (10.0.1.0/24).
 
@@ -11,8 +11,8 @@ This document catalogs all hardware in the Alpha homelab network (10.0.1.0/24).
 | Device | Role | OS | IP | CPU | RAM | Status |
 |--------|------|----|----|-----|-----|--------|
 | **ALphaMAIN** | Personal gaming PC | Windows | 10.0.1.238 | TBD | TBD | 🟡 Personal machine, SSH-monitor only — IP moved .141 → .233 → .234 → **.238** (Nov 2026) |
-| **ALpha-Server** | Frigate NVR / GPU box | Ubuntu 24.04 | 10.0.1.135 | Ryzen 5 3600 (6C/12T) | 16 GB | ✅ Online — new (Aug 2026) |
-| **alphamobile-1 (Latitude)** | Heavy lifter server | Ubuntu 24.04 LTS | 10.0.1.134 | i7-9850H (6C/12T) @ 4.6 GHz | ~7.5 GB | ✅ Online — network link restored 2026-09-24 (new IP; was `.176`); all services up |
+| **ALpha-Server** | Frigate NVR / GPU box | Ubuntu 24.04 | 10.0.1.135 | Ryzen 5 3600 (6C/12T) | 16 GB | 🔴 **OFFLINE since 2026-11-28 17:10 EST** — ARP `FAILED`, no SSH; Frigate down (see CHANGELOG 2026-11-29) |
+| **alphamobile-1 (Latitude)** | Heavy lifter server | Ubuntu 24.04 LTS | 10.0.1.134 | i7-9850H (6C/12T) @ 4.6 GHz | ~7.5 GB | 🔴 **OFFLINE since 2026-11-28 17:10 EST** — dropped the same second as ALpha-Server; 11 containers down |
 | **alphapi5** | Orchestration + photo server | Ubuntu 24.04.1 LTS | 10.0.1.100 | 4× Cortex-A76 @ 2.4 GHz | 8 GB | ✅ Online — orchestration + a second Immich stack (added 2026-09-08) |
 | **alphamox** | Proxmox hypervisor | Proxmox VE 9.1.1 | 10.0.1.108 | i5-4260U (2C/4T) @ 1.4 GHz | 8 GB DDR3 | ✅ Online |
 | **OPNsense (Dell OptiPlex)** | Router / Firewall | OPNsense | 10.0.1.1 | — | — | ✅ Online |
@@ -82,7 +82,7 @@ The Pi 5 is the always-on orchestration layer — *arr stack, Zigbee coordinator
 | **Tailscale** | `100.123.100.38` |
 | **Docker** | Frigate NVR (`ghcr.io/blakeblackshear/frigate:stable`, healthy, `restart=unless-stopped`) |
 | **First Seen** | Home dir created ~Aug 1 2026; SSH alias on alphapi5 dated Aug 2 2026; kernel updated Aug 12; up since ~Aug 20 2026 |
-| **Status** | ✅ Online — up 2+ days |
+| **Status** | 🔴 **OFFLINE since 2026-11-28 17:10 EST** — dropped at the same instant as the Latitude (both Tailscale nodes last seen `2026-11-28T22:10Z`); ARP `FAILED`, ping 100% loss, SSH `No route to host` from both alphapi5 and alphamox. Last good SSH 2026-11-28 07:00 EST (~14 weeks uptime). **Frigate stopped recording.** Suspected shared power/PDU loss; physical check needed. See [CHANGELOG.md](CHANGELOG.md). |
 
 ### Role
 
@@ -129,21 +129,23 @@ The Pi 5 is the always-on orchestration layer — *arr stack, Zigbee coordinator
 | **OS** | Ubuntu 24.04 LTS |
 | **Hostname** | `alphamobile-1` |
 | **IP Address** | `10.0.1.134` (LAN, DHCP — was `.176`) · `100.82.167.20` (Tailscale) |
-| **Status** | ✅ **ONLINE** — network link lost ~2026-08-20, **restored 2026-09-24**; all services up (the machine was never powered off) |
-| **Uptime** | **~6.5 weeks** — booted 2026-08-12 09:49 UTC and up continuously ever since |
+| **Status** | 🔴 **OFFLINE since 2026-11-28 17:10 EST** — Tailscale node last seen `2026-11-28T22:10Z` (same second as ALpha-Server), ping 100% loss, ARP `FAILED` from both alphapi5 and alphamox. **All 11 containers down.** Unlike the Aug 2026 event this is *not* link-only — the machine itself stopped. See [CHANGELOG.md](CHANGELOG.md). |
+| **Uptime** | n/a — down. Was up ~14 weeks (boot 2026-08-12 09:49 UTC) until 2026-11-28 17:10 EST |
 | **Form Factor** | Repurposed laptop (lid closed, headless) |
 
 ### Role
 
 The Latitude is the **heavy lifter** — it runs CPU/IO-intensive services that the Pi 5's ARM architecture struggles with:
 
+> **🔴 2026-11-29: The Latitude is OFFLINE.** It dropped at **2026-11-28 17:10 EST** — its Tailscale node and ALpha-Server's went offline **the same second**, and both now fail ARP from two vantage points (alphapi5 + alphamox). That pattern means the **machine stopped** (shared power/PDU suspected), not the old `eno2` link-only failure. **Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, Immich + Postgres/Redis, Watchtower (11 containers) are down.** Note: the daily check's ❌ "Port 22 unreachable" since 2026-11-24 was a **false negative** — alphapi5's Tailscale node key expired 2026-11-23 22:06 EST and the check probes this box through `100.82.167.20`. See [CHANGELOG.md](CHANGELOG.md).
+
 > **✅ 2026-09-27: The Latitude is back ONLINE at `10.0.1.134`.** The "outage" was a **link-layer failure, not a power-off**: `eno2` went down 2026-08-20 ~10:56 UTC (after flapping) and stayed down ~5 weeks, so the box ran headless and unreachable on both LAN and Tailscale while monitoring went red. The link came back **2026-09-24 10:30 UTC**, it picked up a **new DHCP lease (`.176` → `.134`)**, and Tailscale + SSH reconnected the same day. Because it never rebooted, **every service was running the whole time** — Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, Immich + Postgres/Redis, Watchtower (11 containers). See [CHANGELOG.md](CHANGELOG.md).
 
-- **Jellyfin** — media streaming + hardware-accelerated transcoding (Intel Quick Sync) — ✅ up (`:8096`)
-- **Immich** — photo ML + Postgres + Redis — ✅ up (`:2283`) — ⚠️ **also now running on the Pi 5 since 2026-09-08** (added while the Latitude was unreachable); two instances exist, see the migration note below
-- **PostgreSQL + Redis** — database backend for services
-- **n8n** — workflow automation — ✅ up (`:5678`)
-- **FreshRSS** (`:8082`), **RomM** (`:3000`), **Homepage** (`:3001`), **Dozzle** (`:8888`) — ✅ all up
+- **Jellyfin** — media streaming + hardware-accelerated transcoding (Intel Quick Sync) — 🔴 down (`:8096`)
+- **Immich** — photo ML + Postgres + Redis — 🔴 down (`:2283`) — ⚠️ **also running on the Pi 5 since 2026-09-08** (added while the Latitude was unreachable); **that Pi 5 instance is still up**, see the migration note below
+- **PostgreSQL + Redis** — database backend for services — 🔴 down
+- **n8n** — workflow automation — 🔴 down (`:5678`)
+- **FreshRSS** (`:8082`), **RomM** (`:3000`), **Homepage** (`:3001`), **Dozzle** (`:8888`) — 🔴 all down (host offline since 2026-11-28 17:10 EST)
 
 ### Migration Story
 
@@ -183,8 +185,8 @@ OPNsense (Dell OptiPlex) — WAN
     │
     ├── LAN (10.0.1.0/24)
     │   ├── ALphaMAIN (10.0.1.238) — NEW Aug 2026 (was .141 → .233 → .234 → .238)
-    │   ├── ALpha-Server (10.0.1.135) — NEW Aug 2026 (Frigate NVR)
-    │   ├── alphamobile-1 (Latitude 5501 — 10.0.1.134) ✅ Online (link restored 2026-09-24; was .176)
+    │   ├── ALpha-Server (10.0.1.135) — NEW Aug 2026 (Frigate NVR) 🔴 OFFLINE 2026-11-28 17:10
+    │   ├── alphamobile-1 (Latitude 5501 — 10.0.1.134) 🔴 OFFLINE 2026-11-28 17:10 (was .176 until 2026-09-24)
     │   ├── alphapi5 (10.0.1.100)
     │   ├── alphamox (10.0.1.108)
     │   ├── alphapi3 (10.0.1.158)

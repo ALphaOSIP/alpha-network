@@ -4,6 +4,34 @@
 
 ---
 
+## 2026-11-29 — ⚠️ MAJOR OUTAGE: ALpha-Server **and** the Latitude Dropped Together at 17:10 EST Nov 28; alphapi5's Tailscale Expired Nov 23 (Masked It)
+
+### 🔴 Outage
+- **Two always-on infra hosts are OFF the LAN right now** — the weekly report's missing-host check fired for both `10.0.1.135` (ALpha-Server) and `10.0.1.134` (Latitude) for the first time since it was added. This is **not** an IP change: neither MAC reappears anywhere in the sweep, and ARP is `FAILED`/`INCOMPLETE` for both from **two independent vantage points** (alphapi5 `eth0` and alphamox `vmbr0`).
+  - **ALpha-Server** (`d4:5d:64:aa:45:b1`, Frigate NVR): last good SSH was the daily check on **2026-11-28 07:00 EST** (uptime ~14 weeks); today's check returns `No route to host`, ping 100% loss, ARP `FAILED`. **Frigate is not recording** (14-day retention corpus is on that box, not the Pi).
+  - **Latitude / alphamobile-1** (`34:48:ed:31:23:97`): ping 100% loss, ARP `FAILED` from both hosts. **Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, Immich + Postgres/Redis, Watchtower (11 containers) are all down.** (The Pi 5's own Immich stack at `.100:2283` is unaffected and still serving photos.)
+- **Both boxes went offline at the same instant.** Tailscale (queried from alphamox, which is still logged in) reports `alpha-server` and `alphamobile` **both last seen `2026-11-28T22:10:00Z` = 17:10 EST** — to the same second, for two physically separate machines. A simultaneous double loss points at **shared power** (same strip/PDU/UPS/circuit) or a shared switch port/PSU, **not** two independent software failures. The rest of the LAN is healthy and was never interrupted: alphapi5 **up 100 days**, alphamox up 14 weeks, alphapi3 up 22 weeks, and OPNsense `.1`, HA `.154`, EAP 670 `.216`, both printers, HomeBase `.97` and Pi-hole all answer normally.
+- **Likely to be power, not a repeat of the Aug 2026 link failure.** The Latitude's Aug outage was `eno2` link-only (machine stayed up on Tailscale). This time its **Tailscale node went offline too** — the machine itself stopped, and it stopped at the same second as ALpha-Server. Physical check of both boxes' power is the first action.
+
+### 📡 Monitoring — an important correction to the daily log
+- **The Latitude's ❌ streak since 2026-11-24 was a false negative, not a 5-day outage.** `device-connectivity-check.sh` tests the Latitude *through Tailscale* (`100.82.167.20:22`), and **alphapi5's own Tailscale node key expired on 2026-11-23 22:06 EST** (control plane: `nodeKeyExpired=true`, auth URL issued, never completed; last seen `2026-11-24T03:06Z`). With alphapi5 logged out, *every* Tailscale probe from it fails regardless of the target's state — so the Latitude's real outage start is **2026-11-28 17:10 EST** (its Tailscale last-seen), **not** 11-24.
+- **Follow-up (needs a human, not cron):** `sudo tailscale up` on alphapi5 — it has been logged out for **6 days**, which also means **remote access from outside the LAN via Tailscale is down** for the Pi 5, and the Latitude check stays blind until it is re-authenticated.
+- **OPNsense SSH is still dead** (port 22 times out from the cron host, now ~13 consecutive weeks), so the DHCP lease fetch failed again; the ARP+MAC sweep carried the check. The missing-host row is doing its job — it caught this outage with no lease data at all.
+- **The 18 undocumented ARP hosts are all consumer/IoT and correctly ignored:** Amazon (`08:57:fb`, `fc:49:2d`, `44:3d:54`, `a8:e6:21`, `a0:d0:dc`), Apple (`98:9e:63`, `04:e4:b6`), Microsoft/Xbox (`1c:1a:df` — the sole dnsmasq static entry at `.170`), Resideo thermostat (`b8:2c:a0`), TP-Link (`78:20:51`, `d8:07:b6`), and randomized/no-port IoT (`6c:ac:c2`, `00:33:7a`, `44:0f:b4`, `8e:3c:f9`, `52:4f:4a`, `16:f1:c6`). `.136` (`a4:36:c7`, OUI not in the local IEEE db) is new this week and is likewise not infra-named. **No new infra machine joined the LAN.**
+- **Unchanged:** Pi 5 Docker fleet **19** containers (all healthy); Zigbee **8** paired devices; HA ✅ (HTTP 200); *arr movie/series counts still `?` (stale API keys — cosmetic, containers healthy); alphapi3 `.158`, alphamox `.108`, EAP 670 `.216`, both printers present.
+
+### 📝 Docs updated
+- **HARDWARE.md** — summary table and both spec blocks now say **OFFLINE since 2026-11-28 17:10 EST** (was "✅ Online"); ASCII topology marked.
+- **NETWORK.md** — IP table rows for `.135`/`.134`, the Tailscale node table (alphapi5 logged out since 2026-11-24; alpha-server + alphamobile offline since 2026-11-28 22:10Z) and a new dated outage note.
+- **hardware/latitude.md** — status banner rewritten for the current outage (the 2026-09-24 restoration note is kept below as history).
+
+### ✅ When the boxes come back
+1. Confirm ARP/MAC at `.135` (`d4:5d:64:aa:45:b1`) and `.134` (`34:48:ed:31:23:97`) before assuming the IPs held — **no DHCP reservations exist** (proven from the 2026-10-20 config backup: one static entry only, `XBOX` → `.170`), so re-leases are likely after downtime.
+2. Check `docker ps` on both: Frigate on ALpha-Server, and the 11-container fleet on the Latitude.
+3. Then finally add the four reservations (ALphaMAIN, Latitude, EAP 670, HomeBase) — see the standing item below.
+
+---
+
 ## 2026-11-22 — Eufy HomeBase Re-leased `.88` → `.97` (6th Documented Re-lease; Cameras Unaffected)
 
 ### 🔧 Infrastructure
