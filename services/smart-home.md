@@ -65,7 +65,7 @@ To add a new Zigbee device:
 
 ### Frigate NVR (ALpha-Server)
 
-- **Deployment:** Docker on **ALpha-Server** (`10.0.1.135`), image `ghcr.io/blakeblackshear/frigate:stable` — healthy since ~Aug 20 2026, **🔴 STOPPED 2026-11-28 17:10 EST** (host offline; no recordings since). See [CHANGELOG.md](../CHANGELOG.md).
+- **Deployment:** Docker on **ALpha-Server** (`10.0.1.135`), image `ghcr.io/blakeblackshear/frigate:stable` — 🟢 **host back online 2026-11-30 18:56 EST**, container `Up 5 days (healthy)` v0.17.2, **but not recording**: all 5 camera feeds are 0 fps and ffmpeg gets `404` from the go2rtc restream, because the **eufy bridge isn't publishing streams** (`10.0.1.100:3002` refused TCP on 2026-12-06 while the HomeBase at `.97` still answers `:554`/`:9000`). See [CHANGELOG.md](../CHANGELOG.md).
 - **Role:** AI NVR — object detection on the Eufy camera streams (backyard, doorbell, …)
 - **Camera input:** RTSP from the Pi 5 eufy bridge (`rtsp://10.0.1.100:8554/...`)
 - **HW accel:** VAAPI (AMD RX 580) + CPU detector (3 threads)

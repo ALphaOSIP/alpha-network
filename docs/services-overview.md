@@ -2,7 +2,9 @@
 
 A categorized index of every service running in the Alpha Network homelab.
 
-> **🔴 2026-11-29 outage:** **ALpha-Server (`10.0.1.135`) and the Latitude (`10.0.1.134`) are both offline** (dropped together 2026-11-28 17:10 EST — suspected shared power). Every service on those two hosts is **down**: Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, the Latitude's Immich stack, Watchtower, and **Frigate NVR**. Services on **alphapi5 (`10.0.1.100`)** — *arr stack, Prowlarr/Bazarr, RDTClient, FlareSolverr, Immich, Pi-hole, Zigbee2MQTT, go2rtc, Uptime Kuma — are **unaffected**. See [CHANGELOG.md](../CHANGELOG.md).
+> **🟡 2026-12-06 update:** **ALpha-Server (`10.0.1.135`) is back** (since 2026-11-30 18:56 EST) and its **Frigate container is up/healthy (v0.17.2)** — but **Frigate is not recording**: all 5 camera feeds read 0 fps and ffmpeg gets `404` from go2rtc `10.0.1.100:8554`, so the Eufy bridge isn't publishing streams. **The Latitude (`10.0.1.134`) is still offline** (8 days) — Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, its Immich stack and Watchtower (11 containers) are **still down**. Services on **alphapi5 (`10.0.1.100`)** — *arr stack, Prowlarr/Bazarr, RDTClient, FlareSolverr, Immich, Pi-hole, Zigbee2MQTT (8 devices), go2rtc, Uptime Kuma — remain **unaffected** (19 containers). See [CHANGELOG.md](../CHANGELOG.md).
+>
+> **🔴 2026-11-29 outage (historical):** **ALpha-Server (`10.0.1.135`) and the Latitude (`10.0.1.134`) were both offline** (dropped together 2026-11-28 17:10 EST — suspected shared power). Every service on those two hosts was **down**: Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, the Latitude's Immich stack, Watchtower, and **Frigate NVR**.
 
 ---
 

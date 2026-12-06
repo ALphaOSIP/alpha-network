@@ -11,7 +11,7 @@ This document catalogs all hardware in the Alpha homelab network (10.0.1.0/24).
 | Device | Role | OS | IP | CPU | RAM | Status |
 |--------|------|----|----|-----|-----|--------|
 | **ALphaMAIN** | Personal gaming PC | Windows | 10.0.1.238 | TBD | TBD | 🟡 Personal machine, SSH-monitor only — IP moved .141 → .233 → .234 → **.238** (Nov 2026) |
-| **ALpha-Server** | Frigate NVR / GPU box | Ubuntu 24.04 | 10.0.1.135 | Ryzen 5 3600 (6C/12T) | 16 GB | 🔴 **OFFLINE since 2026-11-28 17:10 EST** — ARP `FAILED`, no SSH; Frigate down (see CHANGELOG 2026-11-29) |
+| **ALpha-Server** | Frigate NVR / GPU box | Ubuntu 24.04 | 10.0.1.135 | Ryzen 5 3600 (6C/12T) | 16 GB | 🟢 **BACK ONLINE since 2026-11-30 18:56 EST** — same IP/MAC, Frigate container up 5 days healthy; ⚠️ camera streams still 0 fps (see CHANGELOG 2026-12-06) |
 | **alphamobile-1 (Latitude)** | Heavy lifter server | Ubuntu 24.04 LTS | 10.0.1.134 | i7-9850H (6C/12T) @ 4.6 GHz | ~7.5 GB | 🔴 **OFFLINE since 2026-11-28 17:10 EST** — dropped the same second as ALpha-Server; 11 containers down |
 | **alphapi5** | Orchestration + photo server | Ubuntu 24.04.1 LTS | 10.0.1.100 | 4× Cortex-A76 @ 2.4 GHz | 8 GB | ✅ Online — orchestration + a second Immich stack (added 2026-09-08) |
 | **alphamox** | Proxmox hypervisor | Proxmox VE 9.1.1 | 10.0.1.108 | i5-4260U (2C/4T) @ 1.4 GHz | 8 GB DDR3 | ✅ Online |
@@ -82,7 +82,7 @@ The Pi 5 is the always-on orchestration layer — *arr stack, Zigbee coordinator
 | **Tailscale** | `100.123.100.38` |
 | **Docker** | Frigate NVR (`ghcr.io/blakeblackshear/frigate:stable`, healthy, `restart=unless-stopped`) |
 | **First Seen** | Home dir created ~Aug 1 2026; SSH alias on alphapi5 dated Aug 2 2026; kernel updated Aug 12; up since ~Aug 20 2026 |
-| **Status** | 🔴 **OFFLINE since 2026-11-28 17:10 EST** — dropped at the same instant as the Latitude (both Tailscale nodes last seen `2026-11-28T22:10Z`); ARP `FAILED`, ping 100% loss, SSH `No route to host` from both alphapi5 and alphamox. Last good SSH 2026-11-28 07:00 EST (~14 weeks uptime). **Frigate stopped recording.** Suspected shared power/PDU loss; physical check needed. See [CHANGELOG.md](CHANGELOG.md). |
+| **Status** | 🟢 **BACK ONLINE 2026-11-30 18:56:05 EST** (was down 2 d 1 h — it did **not** stay down with the Latitude). Verified 2026-12-06: ARP `REACHABLE` at `.135` with the **same MAC `d4:5d:64:aa:45:b1`** (so no re-lease), SSH up **5 days 15 h**, `frigate` container **`Up 5 days (healthy)`**, API reports v0.17.2-3d4dd3a. ⚠️ **Recovery is partial — cameras are not flowing:** all 5 feeds (backyard, doorbell, driveway, front, side_door) report `camera_fps 0.0`, ffmpeg logs `Error opening input file rtsp://10.0.1.100:8554/<cam>` → `404 Not Found` from go2rtc, and **no recordings have been written since the return** (storage dir ~56 K, no files in the last 3 h). go2rtc itself is listening on `.100:8554`/`:1984`, so the Eufy bridge isn't publishing the streams. See [CHANGELOG.md](CHANGELOG.md). |
 
 ### Role
 
@@ -185,7 +185,7 @@ OPNsense (Dell OptiPlex) — WAN
     │
     ├── LAN (10.0.1.0/24)
     │   ├── ALphaMAIN (10.0.1.238) — NEW Aug 2026 (was .141 → .233 → .234 → .238)
-    │   ├── ALpha-Server (10.0.1.135) — NEW Aug 2026 (Frigate NVR) 🔴 OFFLINE 2026-11-28 17:10
+    │   ├── ALpha-Server (10.0.1.135) — NEW Aug 2026 (Frigate NVR) 🟢 back online 2026-11-30 18:56 (cameras still 0 fps)
     │   ├── alphamobile-1 (Latitude 5501 — 10.0.1.134) 🔴 OFFLINE 2026-11-28 17:10 (was .176 until 2026-09-24)
     │   ├── alphapi5 (10.0.1.100)
     │   ├── alphamox (10.0.1.108)
@@ -291,8 +291,9 @@ OPNsense (Dell OptiPlex) — WAN
 
 ## ⚡ Power & Environment
 
-- All online nodes have been **up for 57+ days** (since last maintenance) — except ALpha-Server, which joined ~Aug 20 2026.
-- **alphamobile-1 (Latitude) is back ONLINE** — its Ethernet link died ~2026-08-20 and returned 2026-09-24 (new IP `.134`); the box itself stayed powered on the whole time and all its services are running. See its section above.
+- **ALpha-Server came back on its own 2026-11-30 18:56 EST** (2 d 1 h after the joint drop) and has been up 5 d 15 h as of 2026-12-06 — **its cameras are still dark** (all 5 feeds 0 fps, go2rtc 404), so Frigate is running but not recording. **The Latitude (`10.0.1.134`) is still OFFLINE** as of 2026-12-06 (8 days). One box returning without the other weakens the "shared power feed" theory from 2026-11-29 — someone/something restored ALpha-Server's power alone.
+- All other online nodes have been **up for 60+ days** (since last maintenance).
+- **alphamobile-1 (Latitude) is 🔴 OFFLINE** (since 2026-11-28 17:10 EST, 8 days) — it had recovered once before (2026-09-24, new IP `.134`) after a ~5-week link-only failure, but this time the machine itself is off and **has not come back even though ALpha-Server did**. See its section above.
 - The Pi 5 was given its own **Immich stack** on 2026-09-08 (while the Latitude was unreachable); the Latitude's Immich was never stopped, so **two Immich instances now exist** — reconcile.
 - alphapi5 idles at ~61 °C (under typical passive cooling).
 - alphapi3 is back online at `10.0.1.158` (was thought powered off — see status above).

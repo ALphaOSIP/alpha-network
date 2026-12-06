@@ -4,6 +4,38 @@
 
 ---
 
+## 2026-12-06 — 🟢 ALpha-Server Came Back on 2026-11-30; Latitude **Still** Down; Frigate Up but Cameras Dark
+
+### 🟢 Recovery (undocumented until now)
+- **ALpha-Server (`10.0.1.135`) has been back since 2026-11-30 18:56:05 EST** — 2 d 1 h after it dropped with the Latitude on 2026-11-28 17:10. It returned on the **same IP and same MAC `d4:5d:64:aa:45:b1`** (ARP `REACHABLE`, so **no re-lease**), SSH is reachable, **uptime 5 days 15 h** at this check (2026-12-06 10:00 EST), and Tailscale `alpha-server` (`100.123.100.38`) is online again.
+- **`frigate` container is `Up 5 days (healthy)`**, API reports **v0.17.2-3d4dd3a**. Docker on the box runs Frigate only, as before.
+- **The weekly check never flagged the recovery** — the missing-host row only fires when a known host is *absent*, and `.135` answered, so nothing was reported. It was found by spot-checking the outage hosts directly. The 2026-11-29 docs said "OFFLINE" for a full week after the box was actually up.
+
+### ⚠️ Frigate is up but **not recording**
+- All 5 cameras (**backyard, doorbell, driveway, front, side_door**) report **`camera_fps 0.0` / `process_fps 0`** in `/api/stats`.
+- `docker logs frigate` is full of `Error opening input file rtsp://10.0.1.100:8554/<cam>` → **`Server returned 404 Not Found`**, with the watchdog restarting ffmpeg every cycle.
+- **go2rtc is listening** (`.100:8554` RTSP and `.100:1984` API both accept TCP), so the restreamer is alive but has **no streams published**. The **eufy bridge is the fault**: `10.0.1.100:3002` (`eufy-security-ws`) **refused TCP** from ALpha-Server at check time, while the **HomeBase itself is reachable** at `10.0.1.97` on `:554` and `:9000`. So the cameras are fine — the bridge lost its HomeBase session and needs a restart/re-link on the Pi 5.
+- **No recordings exist since the return**: `/home/alphaserver/media/frigate/storage` is ~56 K with **zero files in the last 3 h** (dirs dated Aug 1). Frigate's 14-day retention is effectively empty, so **the outage's camera gap has not been backfilled and nothing new is being captured.**
+
+### 🔴 The Latitude (`10.0.1.134`) is still offline — 8 days
+- ARP `INCOMPLETE`, ping 100% loss, Tailscale `alphamobile-1` last seen **7 days ago**. All 11 containers (Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, Immich + Postgres/Redis, Watchtower) remain down.
+- **This breaks the 2026-11-29 "shared power" theory.** The two boxes dropped to the same second, but only ALpha-Server came back — and it came back at 18:56 on a Sunday, i.e. someone restored *its* power alone. The Latitude needs a physical power-on / outlet check.
+
+### 📡 Everything else unchanged
+- Pi 5 Docker fleet still **19** containers; Zigbee still **8** paired devices; HA ✅; *arr movie/series counts still `?` (stale API keys — cosmetic, containers healthy).
+- **No new infra hosts.** The 17 undocumented ARP entries are all consumer/IoT (Amazon, Microsoft/Xbox, Resideo thermostat, TP-Link, Apple, randomized MACs) and correctly ignored.
+- **OPNsense SSH still dead** (port 22 times out, ~14 consecutive weeks) so the DHCP lease fetch failed again; only `10.0.1.134` is missing from the LAN among known infra.
+
+### 📝 Docs updated
+- **HARDWARE.md** — ALpha-Server row/spec block now 🟢 back online 2026-11-30 18:56 with the partial-recovery caveat; topology line and Power & Environment section rewritten (shared-power theory questioned, Latitude still down).
+- **NETWORK.md** — `.135` IP row updated to online; new 2026-12-06 note above the 2026-11-29 outage note.
+- **README.md** — status banner and topology updated.
+- **docs/services-overview.md** — 2026-12-06 update banner; 2026-11-29 outage demoted to historical.
+- **hardware/latitude.md** — new "STILL OFFLINE — 8 days" banner.
+- **services/smart-home.md** — Frigate section rewritten: host back, container healthy, **not recording** (bridge fault, `:3002` refused, HomeBase fine).
+
+---
+
 ## 2026-11-29 — ⚠️ MAJOR OUTAGE: ALpha-Server **and** the Latitude Dropped Together at 17:10 EST Nov 28; alphapi5's Tailscale Expired Nov 23 (Masked It)
 
 ### 🔴 Outage

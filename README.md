@@ -48,7 +48,7 @@ This repo documents my home lab — what it runs, how it's wired, and why I buil
 | **🔔 Notifications** | Ntfy (push notifications) |
 | **🐳 Management** | Portainer (Docker UI) |
 
-> **🔴 Status (2026-11-29):** **ALpha-Server (`.135`, Frigate NVR) and the Latitude (`.134`) are both OFFLINE** — they dropped at the **same instant, 2026-11-28 17:10 EST** (both Tailscale nodes last seen `2026-11-28T22:10Z`), so **Frigate and the Latitude's 11 containers (Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, Immich) are down**. Simultaneous loss points at shared power (PDU/UPS/circuit); LAN otherwise healthy. Also: **alphapi5's Tailscale node key expired 2026-11-23 22:06 EST** — remote access is down until `sudo tailscale up` is run (and it makes the daily Latitude probe report a false ❌). The Pi 5 side — *arr stack, Pi-hole, Zigbee/MQTT, go2rtc, a second Immich stack, HA — is **unaffected**. See [CHANGELOG.md](CHANGELOG.md).
+> **🟡 Status (2026-12-06):** **ALpha-Server (`.135`) came back 2026-11-30 18:56 EST** (same IP/MAC, Frigate container up 5 days healthy — but **all 5 camera feeds are still 0 fps and nothing is recording**, go2rtc returning 404). **The Latitude (`.134`) is STILL OFFLINE** (8 days) — its 11 containers (Jellyfin, RomM, n8n, FreshRSS, Homepage, Dozzle, Immich) remain down. Only one of the two boxes returned, so the shared-power theory from 11-29 looks wrong. Also unresolved: **alphapi5's Tailscale node key expired 2026-11-23** — remote access is down until `sudo tailscale up` is run. The Pi 5 side — *arr stack, Pi-hole, Zigbee/MQTT (8 devices), go2rtc, a second Immich stack, HA — is **unaffected** (19 containers). See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -69,7 +69,7 @@ Internet
    .134 🔴  .100   .108      .216
 
    ALphaMAIN (.238) — NEW Aug 2026 (was .141 → .233 → .234 → .238)
-   ALpha-Server (.135) — NEW Aug 2026 (Frigate NVR) 🔴 OFFLINE 2026-11-28
+   ALpha-Server (.135) — NEW Aug 2026 (Frigate NVR) 🟢 back 2026-11-30 (cameras 0 fps)
    VLANs on OPNsense: Trusted/Services/IoT/Guest
 ```
 
