@@ -10,8 +10,8 @@ This document catalogs all hardware in the Alpha homelab network (10.0.1.0/24).
 
 | Device | Role | OS | IP | CPU | RAM | Status |
 |--------|------|----|----|-----|-----|--------|
-| **ALphaMAIN** | Personal gaming PC | Windows | 10.0.1.238 | TBD | TBD | 🟡 Personal machine, SSH-monitor only — IP moved .141 → .233 → .234 → **.238** (Nov 2026) |
-| **ALpha-Server** | Frigate NVR / GPU box | Ubuntu 24.04 | 10.0.1.135 | Ryzen 5 3600 (6C/12T) | 16 GB | 🟢 **BACK ONLINE since 2026-11-30 18:56 EST** — same IP/MAC, Frigate container up 5 days healthy; ⚠️ camera streams still 0 fps (see CHANGELOG 2026-12-06) |
+| **ALphaMAIN** | Personal gaming PC | Windows | 10.0.1.43 | TBD | TBD | 🟡 Personal machine, SSH-monitor only — IP moved .141 → .233 → .234 → .238 → **.43** (Dec 2026) |
+| **ALpha-Server** | Frigate NVR / GPU box | Ubuntu 24.04 | 10.0.1.135 | Ryzen 5 3600 (6C/12T) | 16 GB | 🟢 **BACK ONLINE since 2026-11-30 18:56 EST** — same IP/MAC, Frigate container up 12 days healthy; ⚠️ camera streams still 0 fps — **go2rtc on the Pi has an empty `streams:` config** (see CHANGELOG 2026-12-13) |
 | **alphamobile-1 (Latitude)** | Heavy lifter server | Ubuntu 24.04 LTS | 10.0.1.134 | i7-9850H (6C/12T) @ 4.6 GHz | ~7.5 GB | 🔴 **OFFLINE since 2026-11-28 17:10 EST** — dropped the same second as ALpha-Server; 11 containers down |
 | **alphapi5** | Orchestration + photo server | Ubuntu 24.04.1 LTS | 10.0.1.100 | 4× Cortex-A76 @ 2.4 GHz | 8 GB | ✅ Online — orchestration + a second Immich stack (added 2026-09-08) |
 | **alphamox** | Proxmox hypervisor | Proxmox VE 9.1.1 | 10.0.1.108 | i5-4260U (2C/4T) @ 1.4 GHz | 8 GB DDR3 | ✅ Online |
@@ -55,14 +55,14 @@ The Pi 5 is the always-on orchestration layer — *arr stack, Zigbee coordinator
 |------|--------|
 | **Vendor** | ASUSTek Computer Inc. (OUI `30:C5:99`) |
 | **MAC Address** | `30:c5:99:ef:5c:b4` |
-| **IP Address** | `10.0.1.238` (DHCP — `.141` → `.233` ~Aug 20 2026 → `.234` → **`.238`**, MAC-verified 2026-11-15) |
+| **IP Address** | `10.0.1.43` (DHCP — `.141` → `.233` ~Aug 20 2026 → `.234` → `.238` → **`.43`**, MAC-verified 2026-12-13) |
 | **First Seen** | ~Aug 9 2026 (DHCP lease renewed Aug 9 ~08:00 EDT) |
 | **OS** | Windows |
 | **Status** | 🟡 Personal machine — usually off; SSH-monitor only |
 | **Policy** | **NO agents, NO services, NO Hermes installs.** Joseph's personal gaming PC. SSH key access (`id_alphamain` on alphapi5) for connectivity checks + on-request help only. |
 | **Wake-on-LAN** | Planned (Joseph to enable in BIOS + Windows). Pi has `wakeonlan` ready — magic packet to `30:c5:99:ef:5c:b4`. LAN-only, no WAN forward (security note). |
 
-> **Added 2026-08-09** — was invisible to all monitoring (checks only probed hardcoded hosts). Tracked in [CHANGELOG.md](CHANGELOG.md). **IP moved `.141` → `.233` Aug 2026** (docs updated 2026-08-23), then **`.233` → `.234`** — found 2026-11-01 when the weekly ARP sweep saw MAC `30:c5:99:ef:5c:b4` on `.234` while `.233` no longer answers ARP (OPNsense web-UI change records also show admin activity from `10.0.1.234` on 2026-10-20). **Then `.234` → `.238`** — found 2026-11-15 by the same ARP/MAC match (`.234` no longer answers ARP; `.238` did not respond to ICMP or a follow-up sweep minutes later, i.e. the machine went back to standby — the MAC hit is the evidence). **No DHCP reservation exists**, so expect this to recur; `.234` is now deliberately unlisted so a return there gets flagged.
+> **Added 2026-08-09** — was invisible to all monitoring (checks only probed hardcoded hosts). Tracked in [CHANGELOG.md](CHANGELOG.md). **IP moved `.141` → `.233` Aug 2026** (docs updated 2026-08-23), then **`.233` → `.234`** — found 2026-11-01 when the weekly ARP sweep saw MAC `30:c5:99:ef:5c:b4` on `.234` while `.233` no longer answers ARP (OPNsense web-UI change records also show admin activity from `10.0.1.234` on 2026-10-20). **Then `.234` → `.238`** — found 2026-11-15 by the same ARP/MAC match (`.234` no longer answers ARP; `.238` did not respond to ICMP or a follow-up sweep minutes later, i.e. the machine went back to standby — the MAC hit is the evidence). **And `.238` → `.43`** — found 2026-12-13: `.238` was vacant (`FAILED`) while the documented MAC sat at `10.0.1.43` (and, ~30 min older, `10.0.1.42` — the box appears to hold a second DHCP lease, likely a Windows `vEthernet` adapter). `nmap -sn` saw neither address because the machine was in modern standby, so the weekly sweep printed "none"; the `ip neigh` table gave it away. **No DHCP reservation exists**, so expect this to recur (five addresses since August); `.238` is now deliberately unlisted so a return there gets flagged.
 
 ---
 
@@ -184,8 +184,8 @@ ISP ONT (Fiber modem)
 OPNsense (Dell OptiPlex) — WAN
     │
     ├── LAN (10.0.1.0/24)
-    │   ├── ALphaMAIN (10.0.1.238) — NEW Aug 2026 (was .141 → .233 → .234 → .238)
-    │   ├── ALpha-Server (10.0.1.135) — NEW Aug 2026 (Frigate NVR) 🟢 back online 2026-11-30 18:56 (cameras still 0 fps)
+    │   ├── ALphaMAIN (10.0.1.43) — NEW Aug 2026 (was .141 → .233 → .234 → .238 → .43)
+    │   ├── ALpha-Server (10.0.1.135) — NEW Aug 2026 (Frigate NVR) 🟢 back online 2026-11-30 18:56 (cameras still 0 fps — go2rtc has no streams)
     │   ├── alphamobile-1 (Latitude 5501 — 10.0.1.134) 🔴 OFFLINE 2026-11-28 17:10 (was .176 until 2026-09-24)
     │   ├── alphapi5 (10.0.1.100)
     │   ├── alphamox (10.0.1.108)

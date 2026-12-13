@@ -68,8 +68,8 @@ Internet
    (Heavy) (Orch.) (Proxmox)  (WiFi)
    .134 🔴  .100   .108      .216
 
-   ALphaMAIN (.238) — NEW Aug 2026 (was .141 → .233 → .234 → .238)
-   ALpha-Server (.135) — NEW Aug 2026 (Frigate NVR) 🟢 back 2026-11-30 (cameras 0 fps)
+   ALphaMAIN (.43) — NEW Aug 2026 (was .141 → .233 → .234 → .238 → .43)
+   ALpha-Server (.135) — NEW Aug 2026 (Frigate NVR) 🟢 back 2026-11-30 (cameras 0 fps — go2rtc has no streams)
    VLANs on OPNsense: Trusted/Services/IoT/Guest
 ```
 

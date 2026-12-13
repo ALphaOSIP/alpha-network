@@ -30,7 +30,7 @@ Latitude Pi 5 Mac Mini EAP 670  Pi 3
  .134   .100  .108   .216  .158
   ✅
    (link restored 2026-09-24; was .176)
-   ├── ALphaMAIN .238 (NEW Aug 2026 — .141 → .233 → .234 → .238; usually off)
+   ├── ALphaMAIN .43 (NEW Aug 2026 — .141 → .233 → .234 → .238 → .43; usually off)
    ├── ALpha-Server .135 (NEW Aug 2026 — Frigate NVR)
    ├── Pi-hole .253 (macvlan DNS)
    └── Docker services (light — *arr, Immich, zigbee, MQTT)
@@ -45,7 +45,7 @@ Latitude Pi 5 Mac Mini EAP 670  Pi 3
 | Device | Model / Spec | Role |
 |--------|-------------|------|
 | **OPNsense** | Dell OptiPlex | Router, DHCP server, stateful firewall |
-| **ALphaMAIN** | ASUS (model TBD) | Personal gaming PC — SSH-monitor only, no agents (added Aug 2026, IP .238) |
+| **ALphaMAIN** | ASUS (model TBD) | Personal gaming PC — SSH-monitor only, no agents (added Aug 2026, IP .43) |
 | **ALpha-Server** | Custom AMD (Ryzen 5 3600, RX 580) | Frigate NVR / GPU box — Ubuntu 24.04 (added Aug 2026) |
 | **alphamobile-1** | Dell Latitude 5501 (i7-9850H) | Heavy lifter — transcoding, ML, DBs — ✅ Online (link restored 2026-09-24; IP now `.134`) |
 | **alphapi5** | Raspberry Pi 5 | Orchestration — *arr, Zigbee, DNS, **Immich (2nd instance since 2026-09-08)** |
@@ -61,7 +61,7 @@ Latitude Pi 5 Mac Mini EAP 670  Pi 3
 | Device | IP | Purpose |
 |--------|-----|---------|
 | OPNsense | `10.0.1.1` | Router, DHCP, firewall |
-| ALphaMAIN | `10.0.1.238` | **NEW Aug 2026** — main machine (ASUS); DHCP moved `.141` → `.233` → `.234` → **`.238`** (MAC verified 2026-11-15) |
+| ALphaMAIN | `10.0.1.43` | **NEW Aug 2026** — main machine (ASUS); DHCP moved `.141` → `.233` → `.234` → `.238` → **`.43`** (MAC verified 2026-12-13; `.238` now vacant) |
 | ALpha-Server | `10.0.1.135` | **NEW Aug 2026** — Frigate NVR (Ryzen 5 3600, Ubuntu 24.04) · 🟢 **BACK ONLINE 2026-11-30 18:56 EST** (same MAC/IP, ARP-verified 2026-12-06) — ⚠️ Frigate up but camera feeds 0 fps |
 | alphamobile-1 | `10.0.1.134` | Latitude heavy lifter — 🔴 **OFFLINE since 2026-11-28 17:10 EST** (ARP `FAILED`; dropped the same second as ALpha-Server) |
 | alphapi5 | `10.0.1.100` | Orchestration — *arr, Zigbee, DNS, RDTClient, **Immich** |
@@ -85,7 +85,11 @@ Latitude Pi 5 Mac Mini EAP 670  Pi 3
 >
 > **Note (2026-11-22):** **Eufy HomeBase 2 moved `.88` → `.97`** (MAC `90:bf:d9:34:bf:c2`, unchanged). Verified three ways: the ARP sweep shows the HomeBase MAC on `10.0.1.97` with `.88` `FAILED`; RTSP `:554` + Eufy API `:9000` answer only on `.97`; and `eufy-security-ws` logged `Connected to station T8010T15250917B0 on host 10.0.1.97` (2026-11-22 05:18). This is the **6th documented-device re-lease since August** (Latitude `.176`→`.134`, HomeBase `.187`→`.88`→`.97`, EAP `.157`→`.216`, ALphaMAIN `.233`→`.234`→`.238`). Camera streams were **not** disrupted — go2rtc pulls from the Pi 5 bridge (`10.0.1.100:8554`), not from the HomeBase IP. `.88` is now deliberately unlisted in the monitor so a return there would be flagged.
 
+> **Note (2026-12-13):** **ALphaMAIN re-leased again, `.238` → `.43`.** `.238` is vacant (`FAILED`/`INCOMPLETE`) while ASUSTek MAC `30:c5:99:ef:5c:b4` sat at `10.0.1.43` — and, ~30 minutes older, at `10.0.1.42` as well, so the box appears to hold a second DHCP lease (likely a Windows `vEthernet` adapter). `.43` had the freshest confirmation and is the address now documented. This is the **7th documented-device re-lease since August** (Latitude `.176`→`.134`, HomeBase `.187`→`.88`→`.97`, EAP `.157`→`.216`, ALphaMAIN `.233`→`.234`→`.238`→`.43`) — five addresses for one PC in four months, plus the transient `.42`. The weekly sweep printed "none" because `nmap -sn` cannot see the machine in modern standby; `ip neigh` did. `.238` is deliberately unlisted so a return gets flagged.
+
 > **🟡 Update (2026-12-06):** **ALpha-Server is BACK** — it returned **2026-11-30 18:56 EST** on the **same IP `.135` and same MAC `d4:5d:64:aa:45:b1`** (ARP `REACHABLE`, uptime 5 d 15 h, `frigate` container `Up 5 days (healthy)`, Tailscale `alpha-server` online again). **The Latitude `10.0.1.134` is still OFFLINE** (8 days; Tailscale node last seen 7 d ago, ARP `INCOMPLETE`) — so the "shared power" theory is likely wrong: only one of the two boxes came back. Frigate's **cameras are still dark** (all 5 streams 0 fps, ffmpeg `404` from go2rtc `10.0.1.100:8554`, no recordings since the return).
+>
+> **🟡 Update (2026-12-13):** **The eufy bridge was a red herring — go2rtc on the Pi has an empty `streams:` config.** `eufy-security-ws` (`10.0.1.100:3002`) is **open** and receiving HomeBase push notifications, so the 2026-12-06 "bridge refused → bridge is the fault" call is retracted. The actual break: `~/go2rtc/go2rtc.yaml` is `streams: {}` (unchanged since **2026-08-02**), so go2rtc `404`s every RTSP path; Frigate's feeds are 0 fps and **nothing has been recorded since 2026-08-01**. Fix = re-add the five streams with a fresh HA token and restart `go2rtc`. Also: **the Latitude `.134` is still offline (15 days)** and **ALphaMAIN moved to `.43`** (2026-12-13 note above). See [CHANGELOG.md](CHANGELOG.md).
 >
 > **🔴 Note (2026-11-29):** **Two always-on hosts are off the LAN — `10.0.1.135` (ALpha-Server) and `10.0.1.134` (Latitude).** Both fail ARP from **two** vantage points (alphapi5 `eth0` + alphamox `vmbr0`) and neither MAC appears anywhere else in the sweep, so this is **not** a re-lease. Tailscale last-seen pins both to the **same instant, `2026-11-28T22:10:00Z` (17:10 EST)** → simultaneous loss, i.e. shared power (PDU/UPS/circuit) or switch port, not two independent failures. Everything else is healthy: OPNsense `.1`, alphapi5 (up 100 days), alphamox (14 weeks), alphapi3 (22 weeks), HA `.154`, EAP 670 `.216`, printers, HomeBase `.97`, Pi-hole `.253`.
 > **Monitoring caveat:** alphapi5's own Tailscale node key expired **2026-11-23 22:06 EST** and was never re-authenticated, so (a) remote access from outside the LAN is down for the Pi, and (b) the daily Latitude probe (which goes via `100.82.167.20`) has been a **false ❌ since 11-24** — the Latitude's real outage began 11-28 17:10. Run `sudo tailscale up` on alphapi5. See [CHANGELOG.md](CHANGELOG.md).
@@ -115,6 +119,7 @@ OPNsense has four VLAN interfaces (confirmed live 2026-08-09). No static mapping
 - **⚠️ 2026-08-23 note:** reservations are NOT enforced — ALphaMAIN's lease moved `.141 → .233` despite the docs listing `.141` (OPNsense unreachable from the cron host to verify, so treat DHCP IPs as best-effort).
 - **⚠️ 2026-11-01 note:** ALphaMAIN moved again, `.233 → .234` (same MAC `30:c5:99:ef:5c:b4`; `.233` no longer answers ARP). That is the 4th documented-device re-lease since August (Latitude, EAP, HomeBase, ALphaMAIN). **Fix: add static mappings for ALphaMAIN, the Latitude, the EAP 670 and the HomeBase.**
 - **⚠️ 2026-11-15 note:** ALphaMAIN re-leased a **5th** time, `.234 → .238` (same MAC; `.234` now empty). Two leases in a month for a machine that is usually off means dnsmasq is reshuffling addresses on every boot — it has held `.233`, `.234` and `.238` in ~3 months. **Still no reservations in the 2026-10-20 config backup; the static-mapping fix above remains outstanding.**
+- **⚠️ 2026-12-13 note:** ALphaMAIN re-leased a **7th** time, `.238 → .43` (same MAC; `.238` now empty, and `.42` briefly held the same MAC too). Five addresses in four months for one PC. **Still no reservations — the static-mapping fix above remains outstanding and this will keep recurring.**
 - **Verifying config without SSH:** router SSH (port 22) has been dead for months, but OPNsense **config backups** are stored on alphapi5 in `/home/alpha/backups/opnsense/` (latest manual snapshot `opnsense-config-20261020-0624-prexboxnat.xml`; not yet automated) — they carry the full dnsmasq config (scope, static hosts) and the `<username>root@<ip>` records showing who changed what, from where. Active leases themselves are runtime-only and still need the web UI.
 - **Lease time:** 24 hours (default)
 - **DNS servers advertised:** `10.0.1.253` (Pi-hole) — single server handed out to force all DNS through Pi-hole

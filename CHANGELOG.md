@@ -4,6 +4,38 @@
 
 ---
 
+## 2026-12-13 — ALphaMAIN Re-leased `.238` → `.43` (7th Re-lease, Missed by the Sweep); Frigate's Real Fault Found: go2rtc Has **No Streams** Since Aug 2
+
+### 🔧 Infrastructure
+- **ALphaMAIN (ASUS gaming PC, MAC `30:c5:99:ef:5c:b4`) is now at `10.0.1.43`.** The weekly report's infra row printed `none detected`, but a manual `ip neigh` review found the documented ASUSTek MAC on a low-pool address while **`.238` is vacant (`FAILED`/`INCOMPLETE`)**. This is the **7th documented-device re-lease since August** (Latitude `.176`→`.134`, HomeBase `.187`→`.88`→`.97`, EAP `.157`→`.216`, ALphaMAIN `.233`→`.234`→`.238`→`.43`). The box has now held **five addresses in four months** (`.141`, `.233`, `.234`, `.238`, `.43` — plus a transient `.42`).
+- **Both `.42` and `.43` carried ALphaMAIN's MAC.** The neighbour table held the same NIC at both addresses; `.43`'s confirmation was minutes old at check time, `.42`'s ~30 min older, and `.238` older still. Most likely a second DHCP lease from a Windows `vEthernet`/bridge-style adapter, but either way ALphaMAIN is double-leased in the bottom of the pool and `.238` is dead. **No TCP ports answer on `.42`/`.43`** (22/80/139/443/445/3389/5900/62078 closed) — Windows firewall + modern standby, so identity rests on the MAC, as always.
+- **Why the check missed it (4th false negative of this class):** `nmap -sn` from the Pi reported **0 hosts up** for `.42`/`.43`. A Windows box in modern standby answers ARP only intermittently, so the sweep saw nothing and the infra row printed "none detected by ARP MAC review". It was found by reading `ip neigh` (which still held the MAC) and probing those addresses directly. **A single nmap pass is not sufficient for standby hosts — `weekly-doc-check.py` should also diff `ip neigh` (and/or do a second sweep pass).**
+- **`.238` is deliberately unlisted** in `KNOWN_HOSTS` and the daily connectivity probe now targets `.43`, so a return to the old address gets flagged.
+
+### 📷 Frigate: the eufy bridge was **not** the fault — go2rtc has an **empty `streams:` block**
+- **`eufy-security-ws` is healthy**: `10.0.1.100:3002` is **open** and the log is receiving live push notifications from station `T8010T15250917B0` (the HomeBase). The 2026-12-06 diagnosis ("`:3002` refused → the bridge is the fault") is **retracted**.
+- **The real fault is on the Pi:** `~/go2rtc/go2rtc.yaml` contains `streams: {}` — **no stream definitions at all** (file last modified **2026-08-02 07:46**; `go2rtc.yaml.bak`, `.bak2` and `.broken-backup` sit next to it, and their HA tokens are truncated to `eyJhbG...PozA`, presumably why restoring them was abandoned). With an empty config, go2rtc answers **every** RTSP path with `404` — exactly what Frigate's ffmpeg logs show for all five cameras (`/api/streams` returns `{}`).
+- **Consequence — the cameras have been dark since early August, not since the Nov 28 outage.** Frigate's storage tree is entirely dated **2026-08-01 19:58**, 56 K, zero files. The Nov 28 host outage only added to a recording gap that already existed; 2026-12-06's "nothing recorded since the return" understated it — **there are no recordings since Aug 1.**
+- **Fix (needs a human, small):** re-add the five streams to `go2rtc.yaml` (`hass://camera.*` with a fresh HA long-lived token, or direct Eufy RTSP) and restart `go2rtc`. Do **not** chase the HomeBase or the eufy bridge — both are working.
+
+### 🔴 The Latitude (`10.0.1.134`) — still offline, now 15 days
+- ARP `FAILED`, the MAC appears nowhere in the sweep, Tailscale `alphamobile-1` last seen `2026-11-28T22:10Z`. All 11 containers remain down. Still needs a physical power-on / outlet check.
+
+### 📡 Everything else unchanged
+- Pi 5 Docker fleet still **19** containers (all healthy); Zigbee still **8** paired devices; HA ✅ (`:8123` open); *arr counts still `?` (stale API keys — cosmetic, containers healthy).
+- **No new infra machine joined the LAN.** The 16 undocumented ARP hosts are consumer/IoT (4× Amazon, Microsoft/Xbox `.170`, Resideo thermostat `.172`, TP-Link `.175`, Motorola `.107`, plus non-infra/random MACs incl. `.139`, `.196`). ALphaMAIN's MAC at `.42`/`.43` was the only infra hit.
+- **OPNsense SSH still dead** (port 22 times out, ~15 consecutive weeks) so the DHCP lease fetch failed again; the `ip neigh`/ARP review carried the check. alphapi5's Tailscale is still logged out since 2026-11-23.
+
+### 📝 Docs updated
+- **HARDWARE.md** — ALphaMAIN summary row, spec block and topology → `.43`; ALpha-Server row points at the go2rtc root cause.
+- **NETWORK.md** — ALphaMAIN IP row + new 2026-12-13 notes in the IP table and DHCP sections.
+- **README.md** — topology line.
+- **services/smart-home.md** — Frigate section rewritten (bridge fine, go2rtc empty, dark since Aug 1).
+- **docs/services-overview.md** — 2026-12-13 update banner.
+- **Scripts** — `weekly-doc-check.py` `KNOWN_HOSTS` `.238` → `.43`; `device-connectivity-check.sh` probe → `.43`.
+
+---
+
 ## 2026-12-06 — 🟢 ALpha-Server Came Back on 2026-11-30; Latitude **Still** Down; Frigate Up but Cameras Dark
 
 ### 🟢 Recovery (undocumented until now)
